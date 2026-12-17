@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">MingguKie</string>
+    <string name="empty_agenda">Belum ada agenda minggu ini, tekan tombol + untuk menambahkan</string>
+</resources>
