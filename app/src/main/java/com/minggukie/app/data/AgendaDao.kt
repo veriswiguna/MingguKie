@@ -11,7 +11,7 @@ import androidx.room.Update
 interface AgendaDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(agenda: AgendaEntity)
+    suspend fun insert(agenda: AgendaEntity): Long
 
     @Update
     suspend fun update(agenda: AgendaEntity)

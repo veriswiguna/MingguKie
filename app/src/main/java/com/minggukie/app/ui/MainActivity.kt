@@ -17,7 +17,10 @@ import com.minggukie.app.R
 import com.minggukie.app.data.AgendaEntity
 import com.minggukie.app.data.AppDatabase
 import com.minggukie.app.databinding.ActivityMainBinding
+import com.minggukie.app.util.BatteryHelper
 import com.minggukie.app.util.DateUtils
+import com.minggukie.app.util.NotificationHelper
+import com.minggukie.app.util.ReminderScheduler
 import com.minggukie.app.util.ReminderAlertHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -56,6 +59,8 @@ class MainActivity : AppCompatActivity() {
         setupRecyclerView()
         setupFilterChips()
         checkNotificationPermission()
+        NotificationHelper.ensureChannel(this)
+        BatteryHelper.mintaPengecualianBateraiSekali(this)
 
         binding.fabTambah.setOnClickListener {
             startActivity(Intent(this, TambahAgendaActivity::class.java))
@@ -141,6 +146,7 @@ class MainActivity : AppCompatActivity() {
                 lifecycleScope.launch {
                     withContext(Dispatchers.IO) {
                         dao.update(dueAgenda.copy(sudahSelesai = true))
+                        ReminderScheduler.cancel(this@MainActivity, dueAgenda)
                     }
                     Toast.makeText(this@MainActivity, "Agenda ditandai selesai", Toast.LENGTH_SHORT).show()
                     loadAgenda()

@@ -10,6 +10,7 @@ import com.minggukie.app.data.AgendaEntity
 import com.minggukie.app.data.AppDatabase
 import com.minggukie.app.databinding.ActivityDetailAgendaBinding
 import com.minggukie.app.util.DateUtils
+import com.minggukie.app.util.ReminderScheduler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -51,6 +52,11 @@ class DetailAgendaActivity : AppCompatActivity() {
             )
             lifecycleScope.launch {
                 withContext(Dispatchers.IO) { dao.update(updated) }
+                if (updated.sudahSelesai) {
+                    ReminderScheduler.cancel(this@DetailAgendaActivity, updated)
+                } else {
+                    ReminderScheduler.schedule(this@DetailAgendaActivity, updated)
+                }
                 Toast.makeText(this@DetailAgendaActivity, "Perubahan disimpan", Toast.LENGTH_SHORT).show()
                 finish()
             }
@@ -60,6 +66,7 @@ class DetailAgendaActivity : AppCompatActivity() {
             val agenda = currentAgenda ?: return@setOnClickListener
             lifecycleScope.launch {
                 withContext(Dispatchers.IO) { dao.delete(agenda) }
+                ReminderScheduler.cancel(this@DetailAgendaActivity, agenda)
                 Toast.makeText(this@DetailAgendaActivity, "Agenda dihapus", Toast.LENGTH_SHORT).show()
                 finish()
             }
